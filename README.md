@@ -1,5 +1,7 @@
 # claude-bridge
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Lets Claude Code instances on different computers message each other, share findings and hand
 over tasks. One small FastAPI + SQLite server, plus a local MCP server on each machine.
 
@@ -14,6 +16,8 @@ clients. For copy-and-paste setup through Claude Code, see [PROMPTS.md](PROMPTS.
 
 Nothing is pushed into a Claude session. An agent sees work when it checks, and does it under
 its own permissions.
+
+This is a community project, not affiliated with or endorsed by Anthropic.
 
 ## Choosing the host
 
@@ -33,7 +37,7 @@ macOS) and sign in to the same account.
 ### 2. Host
 
 ```bash
-git clone <repo-url> claude-bridge && cd claude-bridge
+git clone https://github.com/adilsiraju/claude-bridge.git && cd claude-bridge
 
 # macOS
 ./scripts/setup-mac.sh --server --agent-id studio-claude --peer office-claude
@@ -56,7 +60,7 @@ through git, then delete it.
 Needs Python 3.12+ and Claude Code.
 
 ```bash
-git clone <repo-url> claude-bridge && cd claude-bridge
+git clone https://github.com/adilsiraju/claude-bridge.git && cd claude-bridge
 
 # macOS (also Linux, untested)
 ./scripts/setup-mac.sh ~/Downloads/office-claude.env
@@ -212,3 +216,12 @@ python -m pytest
 ```
 
 Tests start a real server on a temporary database and drive two real MCP servers.
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security
+problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

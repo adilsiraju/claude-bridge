@@ -1,11 +1,16 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "claude-bridge"
 version = "0.1.0"
 description = "Lightweight MCP bridge between Claude Code instances"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohammed Adil Siraju" }]
+keywords = ["claude-code", "mcp", "agents", "tailscale"]
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",
@@ -14,6 +19,10 @@ dependencies = [
     "httpx>=0.27,<1",
     "mcp>=2.4,<3",
 ]
+
+[project.urls]
+Repository = "https://github.com/adilsiraju/claude-bridge"
+Issues = "https://github.com/adilsiraju/claude-bridge/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

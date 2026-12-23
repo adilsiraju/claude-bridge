@@ -2,6 +2,7 @@
 
 Paste these into Claude Code. Replace the `<...>` parts. They work for any mix of macOS and
 Windows. Both machines need Tailscale signed in to the same account first.
+If you work from a fork, use its URL in the prompts.
 
 Pick a short unique name for each machine, ending in `-claude`, such as `studio-claude`.
 
@@ -9,10 +10,9 @@ Pick a short unique name for each machine, ending in `-claude`, such as `studio-
 
 ```text
 Set up claude-bridge on this machine as the HOST. It lets Claude Code on my machines exchange
-messages and tasks over Tailscale. This is my own repo and I want you to run its setup script.
+messages and tasks over Tailscale. I want you to run its setup script after reading it.
 
 1. Clone https://github.com/adilsiraju/claude-bridge.git into ~/claude-bridge (or git pull).
-   It is private: if authentication fails, stop and tell me how to sign in.
 2. Check Tailscale is installed and signed in, and Python 3.12+ is available. Ask before
    installing anything.
 3. Read the setup script for this OS, then run it in server mode. The other machine will be
@@ -29,10 +29,9 @@ messages and tasks over Tailscale. This is my own repo and I want you to run its
 
 ```text
 Set up claude-bridge on this machine as a CLIENT. The bridge server already runs on another of
-my machines. This is my own repo and I want you to run its setup script.
+my machines. I want you to run its setup script after reading it.
 
 1. Clone https://github.com/adilsiraju/claude-bridge.git into ~/claude-bridge (or git pull).
-   It is private: if authentication fails, stop and tell me how to sign in.
 2. Find <client-name>-claude.env, sent to me by Taildrop (~/Downloads, or
    `tailscale file get ~/Downloads`). It holds my access token: never print or commit it.
 3. Python 3.12+ is needed. Ask before installing anything.

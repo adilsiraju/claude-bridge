@@ -11,6 +11,9 @@ Claude Code -> MCP (stdio) -> 127.0.0.1:8787                Claude Code -> MCP (
                               FastAPI + SQLite  <-- tailscale serve (tailnet only) --'
 ```
 
+<img width="1536" height="1024" alt="WhatsApp Image 2026-12-23 at 18 04 29" src="https://github.com/user-attachments/assets/36f9e111-a506-4806-9b3d-45e7ec79fe2b" />
+
+
 Works Windows to Mac, Mac to Windows, Mac to Mac or Windows to Windows, with any number of
 clients. For copy-and-paste setup through Claude Code, see [PROMPTS.md](PROMPTS.md).
 

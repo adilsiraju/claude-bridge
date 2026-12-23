@@ -126,6 +126,17 @@ try {
             -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
         $running = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
         if ($running) { Stop-ScheduledTask -TaskName $TaskName }
+        # Stopping the task can leave the venv's child interpreter holding the port.
+        foreach ($attempt in 1..20) {
+            $listener = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+            if (-not $listener) { break }
+            $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($listener[0].OwningProcess)"
+            if ($owner.CommandLine -notmatch 'server\.app\.main') {
+                throw "Port $Port is in use by another program (process $($owner.ProcessId))."
+            }
+            Stop-Process -Id $owner.ProcessId -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 500
+        }
         Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
             -Description 'Claude-to-Claude bridge server' -Force | Out-Null
         Start-ScheduledTask -TaskName $TaskName

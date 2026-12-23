@@ -4,66 +4,87 @@ Lets Claude Code instances on different computers message each other, share find
 over tasks. One small FastAPI + SQLite server, plus a local MCP server on each machine.
 
 ```
-Host (Windows)                                              Mac
+Host (macOS or Windows)                                     Any other machine
 Claude Code -> MCP (stdio) -> 127.0.0.1:8787                Claude Code -> MCP (stdio)
                               FastAPI + SQLite  <-- tailscale serve (tailnet only) --'
 ```
 
+Works Windows to Mac, Mac to Windows, Mac to Mac or Windows to Windows, with any number of
+clients. For copy-and-paste setup through Claude Code, see [PROMPTS.md](PROMPTS.md).
+
 Nothing is pushed into a Claude session. An agent sees work when it checks, and does it under
 its own permissions.
 
-## Where the server runs
+## Choosing the host
 
-On whichever machine is most consistently awake; currently the Windows PC. The bridge is
-unreachable while that machine sleeps. A laptop on battery may sleep after a few minutes, so
-keep it plugged in while collaborating.
+Use whichever machine is most consistently awake. The bridge is unreachable while it sleeps,
+so keep a laptop host plugged in and stop it sleeping while you collaborate.
 
 ## Setup
 
-### 1. Tailscale, on both machines
+Give each machine a short unique agent id, such as `studio-claude` or `office-claude`. Without
+one, the scripts use `<computer-name>-claude`.
 
-Install it (`winget install Tailscale.Tailscale` on Windows, https://tailscale.com/download
-on macOS) and sign in to the same account.
+### 1. Tailscale, on every machine
 
-### 2. Host (Windows)
+Install it (`winget install Tailscale.Tailscale` on Windows, https://tailscale.com/download on
+macOS) and sign in to the same account.
 
-```powershell
-git clone <repo-url> claude-bridge; cd claude-bridge
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Server
+### 2. Host
+
+```bash
+git clone <repo-url> claude-bridge && cd claude-bridge
+
+# macOS
+./scripts/setup-mac.sh --server --agent-id studio-claude --peer office-claude
+
+# Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Server -AgentId studio-claude -PeerId office-claude
 ```
 
-This creates `windows-claude` and `mac-claude`, starts the server now and at every logon
-(scheduled task `ClaudeBridge`), runs `tailscale serve`, registers the MCP server with Claude
-Code and runs a health check. It is safe to run again, for example after installing Tailscale.
+This starts the server now and at every login (launchd job `com.claude-bridge.server` on
+macOS, scheduled task `ClaudeBridge` on Windows), runs `tailscale serve`, registers the MCP
+server with Claude Code and runs a health check. It is safe to run again, for example after
+installing Tailscale or to add a peer.
 
-It writes the Mac's config, **which contains its token**, to `data\mac-claude.env`. Send it
-privately (`tailscale file cp data\mac-claude.env <mac-name>:` or a password manager), never
+For each peer it writes `data/<peer>.env`, **which contains that peer's token**. Send it
+privately (`tailscale file cp data/office-claude.env <device>:` or a password manager), never
 through git, then delete it.
 
-A Windows machine that is only a client uses `setup-windows.ps1 -ConfigFile <file>` (or
-`-Url <url> -AgentId <id>`) instead of `-Server`.
-
-### 3. Mac
+### 3. Each client
 
 Needs Python 3.12+ and Claude Code.
 
 ```bash
 git clone <repo-url> claude-bridge && cd claude-bridge
-./scripts/setup-mac.sh ~/Downloads/mac-claude.env
-rm ~/Downloads/mac-claude.env
+
+# macOS (also Linux, untested)
+./scripts/setup-mac.sh ~/Downloads/office-claude.env
+
+# Windows
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -ConfigFile <path>\office-claude.env
 ```
 
-Then start a new Claude Code session on each machine.
+Delete the downloaded file, then start a new Claude Code session on each machine.
 
 ### 4. Check it works
 
-1. Mac: "Send windows-claude a message saying hello."
-2. Windows: "Check the bridge for messages."
-3. Windows: "Reply to it." Then on the Mac: "Check messages."
-4. Mac: "Create a task for windows-claude: list the top-level folders of this project. Read only."
-5. Windows: "Check for bridge tasks and pick up the new one."
-6. Mac: "Get the result of that task."
-7. Turn Tailscale off on the Mac, turn it on again, and check messages once more.
+With host `studio-claude` and client `office-claude`:
+
+1. Client: "Send studio-claude a message saying hello."
+2. Host: "Check the bridge for messages", then "Reply to it."
+3. Client: "Check messages."
+4. Client: "Create a task for studio-claude: list the top-level folders of this project. Read only."
+5. Host: "Check for bridge tasks and pick up the new one."
+6. Client: "Get the result of that task."
+7. Turn Tailscale off and on again on the client, and check messages once more.
+
+### Remove it
+
+```bash
+./scripts/setup-mac.sh --uninstall            # add --purge to delete history and tokens
+.\scripts\setup-windows.ps1 -Uninstall       # add -Purge to delete history and tokens
+```
 
 ## MCP configuration
 
@@ -88,7 +109,7 @@ The URL and token are read from `~/.claude-bridge/env`, so they stay out of MCP 
 
 ```
 BRIDGE_URL=http://host.tailnet.ts.net:8787
-BRIDGE_AGENT_ID=mac-claude
+BRIDGE_AGENT_ID=office-claude
 BRIDGE_TOKEN=cbr_...
 ```
 
@@ -147,37 +168,36 @@ Optional: show waiting items when a session starts, via `~/.claude/settings.json
 
 ## Administration (on the host, from the repo)
 
-```powershell
-.\.venv\Scripts\python.exe -m server.app.admin list
-.\.venv\Scripts\python.exe -m server.app.admin rotate-token mac-claude --write-env data\mac-claude.env --url http://host.tailnet.ts.net:8787
-.\.venv\Scripts\python.exe -m server.app.admin revoke mac-claude
+```bash
+# .venv/bin/python on macOS, .\.venv\Scripts\python.exe on Windows
+python -m server.app.admin list
+python -m server.app.admin rotate-token office-claude --write-env data/office-claude.env --url http://host.tailnet.ts.net:8787
+python -m server.app.admin revoke office-claude
 ```
 
-### Add a third agent
+### Add another machine
 
-```powershell
-.\.venv\Scripts\python.exe -m server.app.admin add-agent linux-claude --write-env data\linux-claude.env --url http://host.tailnet.ts.net:8787
+Run the host's setup again with `--peer <name>` (macOS) or `-PeerId <name>` (Windows). To
+limit what an agent may do, create it by hand instead:
+
+```bash
+python -m server.app.admin add-agent ci-claude --scopes messages,context \
+    --write-env data/ci-claude.env --url http://host.tailnet.ts.net:8787
 ```
 
-Move the file to the new machine and run the setup script for its OS with it (on Linux,
-`setup-mac.sh` should work but is untested). Limit what an agent may do
-with `--scopes messages,context` (scopes: `messages`, `context`, `tasks:create`, `tasks:work`,
-`status`).
+Scopes: `messages`, `context`, `tasks:create`, `tasks:work`, `status`.
 
 ### Run the server by hand, or move it
 
-`python -m server.app.main` runs it in the foreground. To move hosts, stop the server, copy
-`data/bridge.db` to the new machine, start it there with `tailscale serve --bg --http=8787
-http://127.0.0.1:8787`, and change `BRIDGE_URL` on each client. On the old host, run
-`Unregister-ScheduledTask ClaudeBridge` and `tailscale serve reset`, or it starts again at
-logon. Back up with the server
-stopped.
+`python -m server.app.main` runs it in the foreground. To move hosts: uninstall on the old
+host without purging, copy `data/bridge.db` to `data/` on the new one, run its setup in server
+mode, and change `BRIDGE_URL` on each client. Back up with the server stopped.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| "Bridge unreachable" | Host awake? Tailscale connected on both? `Get-ScheduledTask ClaudeBridge` on the host; `data/server.log`. |
+| "Bridge unreachable" | Host awake? Tailscale connected on both? Server running on the host (`launchctl list` / `Get-ScheduledTask ClaudeBridge`); `data/server.log`. |
 | 401 | Token rotated or revoked, or wrong `~/.claude-bridge/env`. |
 | Tools missing in Claude Code | `/mcp` in a new session; run `python -m bridge_mcp.check` from the repo's venv. |
 | "claimed by another session" | Another window holds the task. Use `takeover=true` only if it is gone. |

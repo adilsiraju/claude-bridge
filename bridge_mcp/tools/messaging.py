@@ -20,7 +20,7 @@ def register(mcp, client: BridgeClient) -> None:
         conversation_id: str | None = None,
         task_id: str | None = None,
     ) -> str:
-        """Send a message to another agent (e.g. "windows-claude").
+        """Send a message to another agent. get_agent_status lists their ids.
 
         Pass reply_to (a message_id) to answer in the same conversation. Do not
         put passwords, tokens or keys in messages.

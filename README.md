@@ -1,5 +1,6 @@
 # claude-bridge
 
+[![tests](https://github.com/adilsiraju/claude-bridge/actions/workflows/test.yml/badge.svg)](https://github.com/adilsiraju/claude-bridge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Lets Claude Code instances on different computers message each other, share findings and hand

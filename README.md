@@ -22,7 +22,7 @@ keep it plugged in while collaborating.
 
 ### 1. Tailscale, on both machines
 
-Install it (`winget install tailscale.tailscale` on Windows, https://tailscale.com/download
+Install it (`winget install Tailscale.Tailscale` on Windows, https://tailscale.com/download
 on macOS) and sign in to the same account.
 
 ### 2. Host (Windows)
